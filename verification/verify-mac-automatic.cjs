@@ -15,7 +15,7 @@ let app;
  const unpack=path.join(root,'installed');fs.mkdirSync(unpack);run('/usr/bin/ditto',['-x','-k',zip,unpack]);
  const bundle=path.join(unpack,'VerseHalo.app'),plist=path.join(bundle,'Contents','Info.plist'),archive=path.join(bundle,'Contents','Resources','app.asar'),content=path.join(root,'app-content');
  const pub=run('/usr/bin/plutil',['-extract','SUPublicEDKey','raw','-o','-',plist]).trim(),feedURL=run('/usr/bin/plutil',['-extract','SUFeedURL','raw','-o','-',plist]).trim();
- assert.equal(pub,'tb/ZJawKd6xH/B76jt5sFtnRK8bUUnGVKGrJodXPjd8=');assert.equal(feedURL,'https://github.com/Benighter/VerseHalo-Releases/releases/download/mac-update-channel/mac-'+arch+'.xml');
+ assert.equal(pub,'5DL6GlZ4v9epIIDEE531pe76sd2BbDoMRrAcR6JAGlI=');assert.equal(feedURL,'https://github.com/Benighter/VerseHalo-Releases/releases/download/mac-update-channel/mac-'+arch+'.xml');
  const response=await fetch(feedURL);assert.equal(response.status,200);const feed=Buffer.from(await response.arrayBuffer()),marker=Buffer.from('<!-- sparkle-signatures:\n'),at=feed.lastIndexOf(marker);assert(at>0);const body=feed.subarray(0,at),signature=feed.subarray(at+marker.length).toString().match(/^edSignature: ([A-Za-z0-9+/]{86}==)\nlength: (\d+)\n-->\s*$/);assert(signature);assert.equal(Number(signature[2]),body.length);
  const key=crypto.createPublicKey({format:'der',type:'spki',key:Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),Buffer.from(pub,'base64')])});assert(crypto.verify(null,body,key,Buffer.from(signature[1],'base64')));assert(body.toString().includes('<sparkle:shortVersionString>'+version+'</sparkle:shortVersionString>'));
  // Produce an older-version fixture with the release's exact updater and production key.
